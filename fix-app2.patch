@@ -1,0 +1,34 @@
+diff --git i/app2.ts w/app2.ts
+index 29ad5c8..c6e6461 100644
+--- i/app2.ts
++++ w/app2.ts
+@@ -3,6 +3,7 @@ import { Hono } from "hono";
+ const app = new Hono();
+ 
+ app.get("/", (c) => {
++  let isCanceled = false;
+   // Create a ReadableStream that sends human-readable random data for 1 second
+   const randomDataStream = new ReadableStream({
+     start(controller) {
+@@ -43,6 +44,10 @@ app.get("/", (c) => {
+       ];
+ 
+       function pushRandomData() {
++        if (isCanceled) {
++          return;
++        }
++
+         // Check if 1 second has elapsed
+         if (Date.now() >= endTime) {
+           controller.close();
+@@ -84,6 +89,10 @@ app.get("/", (c) => {
+       // Start pushing data
+       pushRandomData();
+     },
++
++    cancel() {
++      isCanceled = true;
++    },
+   });
+ 
+   return new Response(randomDataStream);
